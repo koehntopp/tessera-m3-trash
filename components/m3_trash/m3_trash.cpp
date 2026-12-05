@@ -73,9 +73,10 @@ struct Bin {
   int count = 0;     // the days to the collection, when the state is a number
 
   // The days to the collection; INT32_MIN while the clock is not set, the state is no date, or the count is past.
+  // A count alone cannot become a day without today, so every shape waits for the clock the same way.
   int32_t days_from(int32_t now) const {
-    if (!valid) return INT32_MIN;
-    if (dated) return now == INT32_MIN ? INT32_MIN : day - now;
+    if (!valid || now == INT32_MIN) return INT32_MIN;
+    if (dated) return day - now;
     return count < 0 ? INT32_MIN : count;
   }
 };
@@ -164,18 +165,19 @@ static Model card_model;
 // Words
 // ---------------------------------------------------------------------------------------------------------------------
 
-// "Today", "Tomorrow", "In 3 days" — the screen's language.
-static std::string rel_text(const tessera::Plugin *plugin, int32_t days) {
-  if (days == 0) return plugin->text("today");
-  if (days == 1) return plugin->text("tomorrow");
-  const std::string later = tessera::days_text(days);
-  return later.empty() ? plugin->text("today") : later;
-}
-
 // "Monday" .. "Sunday" in the screen's language.
 static std::string weekday_text(const tessera::Plugin *plugin, int32_t day) {
   const std::string key = std::string("weekday_") + static_cast<char>('0' + weekday_of(day));
   return plugin->text(key.c_str());
+}
+
+// "Today", "Tomorrow", "In 3 days" — the screen's language. `day` is the collection's own day, so a language
+// without a words-for-days form still reads as the weekday, not as today.
+static std::string rel_text(const tessera::Plugin *plugin, int32_t days, int32_t day) {
+  if (days == 0) return plugin->text("today");
+  if (days == 1) return plugin->text("tomorrow");
+  const std::string later = tessera::days_text(days);
+  return later.empty() ? weekday_text(plugin, day) : later;
 }
 
 // "3 Dec" in the screen's language, from the words of the plugin.
@@ -195,7 +197,7 @@ static std::string sub_text(const tessera::Plugin *plugin, const Model &model, i
       if (!names.empty()) names += ", ";
       names += model.bin[i].name;
     }
-  const std::string other = primary == 0 ? rel_text(plugin, days) : weekday_text(plugin, now + days);
+  const std::string other = primary == 0 ? rel_text(plugin, days, now + days) : weekday_text(plugin, now + days);
   return names.empty() ? other : names + " \u00B7 " + other;
 }
 
@@ -445,7 +447,7 @@ class CollectionTile : public tessera::Tile {
     ui::set_text(sub_l_, sub_text(plugin_, model_, now, days, primary()));
     ui::set_color(sub_l_, theme::MUTED);
     std::string main;
-    if (primary() == 1 || (days <= 1 && primary() == 0)) main = rel_text(plugin_, days);
+    if (primary() == 1 || (days <= 1 && primary() == 0)) main = rel_text(plugin_, days, now + days);
     else if (primary() == 2) main = short_date(plugin_, now + days);
     else main = weekday_text(plugin_, now + days);
     if (!main.empty()) main[0] = static_cast<char>(toupper(static_cast<unsigned char>(main[0])));
@@ -568,7 +570,7 @@ class UpcomingCard : public tessera::Card {
         when_[i] = ui::label(parent_, Font::BODY, theme::MUTED);
       }
       const int32_t days = b.days_from(now);
-      const std::string when = days <= 1 ? rel_text(plugin_, days) : short_date(plugin_, now + days);
+      const std::string when = days <= 1 ? rel_text(plugin_, days, now + days) : short_date(plugin_, now + days);
       const int when_w = ui::text_width(when, Font::BODY) + ui::px(2);
       lv_obj_set_pos(dot_[i], 0, i * step + (line - dot) / 2);
       lv_obj_set_size(dot_[i], dot, dot);
