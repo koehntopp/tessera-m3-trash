@@ -1,0 +1,43 @@
+# What tools/preview.py shows (docs/PREVIEW.md): bins in the two shapes a Waste Collection Schedule sensor takes —
+# the days to the collection ("6") and the date itself ("2026-12-16") — two bins on one day, one sensor with no
+# value, and a tile nobody has given bins yet.
+tiles:
+  - tile: collection
+    name: Bins
+    options: { bin1: sensor.bioabfall, bin2: sensor.restmuell, bin3: sensor.gelber_sack, bin4: sensor.papier }
+    sizes: [1x1, 2x1, 1x2, 2x2, 3x2, 4x3]
+  - tile: collection
+    name: This week
+    options: { bin1: sensor.bioabfall, bin2: sensor.restmuell, bin3: sensor.gelber_sack }
+    sizes: [1x1, 2x2, 4x2]
+  - tile: collection
+    name: Leading with the days
+    options: { bin1: sensor.bioabfall, bin2: sensor.papier, hero_primary: days }
+    sizes: [1x1, 2x1, 2x2]
+  - tile: collection
+    name: Leading with the date
+    options: { bin1: sensor.bioabfall, bin2: sensor.papier, hero_primary: date }
+    sizes: [1x1, 2x2]
+  - tile: collection
+    name: One bin per pickup
+    options: { bin1: sensor.restmuell, bin2: sensor.gelber_sack, bin3: sensor.papier, icons: multi }
+    sizes: [1x1, 2x2]
+  - tile: collection
+    name: Without the timeline
+    options: { bin1: sensor.bioabfall, show_timeline: false }
+    sizes: [1x1, 2x1]
+  - tile: collection
+    name: A bin with no value
+    options: { bin1: sensor.bioabfall, bin2: sensor.glas, bin3: sensor.sperrmuell }
+    sizes: [1x1, 2x2]
+  - tile: collection
+    name: No bins yet
+    sizes: [1x1]
+
+states:
+  sensor.bioabfall: { state: "6", attributes: { friendly_name: Bioabfall } }
+  sensor.restmuell: { state: "{now+9d}", attributes: { friendly_name: Restmüll } }
+  sensor.gelber_sack: { state: "{now+9d}", attributes: { friendly_name: Gelber Sack } }
+  sensor.papier: { state: "13", attributes: { friendly_name: Papier } }
+  sensor.glas: { state: unavailable, attributes: { friendly_name: Glas } }
+  sensor.sperrmuell: { state: "{now+34d}", attributes: { friendly_name: Sperrmüll } }

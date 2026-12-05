@@ -1,0 +1,59 @@
+# The manifest: who made the plugin, what it may do, and what the Tessera app shows. It holds no code and no words:
+# every name, label and hint below is a key into translations/<language>.json, part "app".
+# Every field is explained in docs/MANIFEST.md of the tessera-plugins repository.
+#
+# M3 Trash: the next bin collection and a timeline of the coming days, from the bin sensors a person chooses
+# (Waste Collection Schedule sensors, or any sensor whose state is the days to the collection or the date itself).
+# The design and the name-to-colour rules follow the waste card of j0sp0r/m3-cards (MIT).
+id: m3_trash
+version: 0.1.0
+api: "0.15"
+icon: recycle
+maintainer: koehntopp
+license: MIT
+stage: beta
+topics: [home, calendar]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 10
+
+tiles:
+  - id: collection
+    name: tile_name
+    icon: recycle
+    sizes: { min: 1x1, max: 4x4 }
+    memory: 1400
+    example: tile_example
+    options:
+      # The bins: a sensor each, its state the days to the collection ("6") or the date itself
+      # ("2026-12-16" or a timestamp). Up to six.
+      - { id: bin1, kind: entity, domains: [sensor], label: opt_bin1 }
+      - { id: bin2, kind: entity, domains: [sensor], label: opt_bin2 }
+      - { id: bin3, kind: entity, domains: [sensor], label: opt_bin3 }
+      - { id: bin4, kind: entity, domains: [sensor], label: opt_bin4 }
+      - { id: bin5, kind: entity, domains: [sensor], label: opt_bin5 }
+      - { id: bin6, kind: entity, domains: [sensor], label: opt_bin6 }
+      - id: hero_primary
+        kind: choice
+        label: opt_hero_primary
+        hint: opt_hero_primary_hint
+        default: weekday
+        choices:
+          - { value: weekday, label: hero_weekday }
+          - { value: days, label: hero_days }
+          - { value: date, label: hero_date }
+      - { id: title, kind: text, label: opt_title, hint: opt_title_hint }
+      - id: icons
+        kind: choice
+        label: opt_icons
+        default: first
+        choices:
+          - { value: first, label: icons_first }
+          - { value: multi, label: icons_multi }
+      - { id: show_timeline, kind: toggle, default: true, label: opt_show_timeline, hint: opt_show_timeline_hint }
+      - { id: timeline_days, kind: number, min: 7, max: 28, step: 1, default: 14, label: opt_timeline_days, hint: opt_timeline_days_hint }
+
+cards:
+  # The coming collections of the bins the tile was opened from: a row per bin, soonest first.
+  - { id: upcoming, name: card_name }
