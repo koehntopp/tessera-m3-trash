@@ -21,9 +21,10 @@ The next bin collection and a timeline of the coming days, on a Tessera screen, 
 1. Add the plugin to a screen in Tessera. The screen builds once.
 2. In Layout, place the **Trash** tile from the library's Plugins group.
 3. In the inspector, give it your bins: a sensor each, up to six. A bin's sensor is one of
-   [Waste Collection Schedule](https://github.com/mampfes/ha-waste_collection_schedule)'s, with its state either the
-   days to the collection (`value_template: '{{ value.daysTo }}'`) or the date itself (`{{ value.date }}`); any other
-   sensor in one of those two shapes works the same.
+   [Waste Collection Schedule](https://github.com/mampfes/ha-waste_collection_schedule)'s, as it comes, or with its
+   state the days to the collection (`value_template: '{{ value.daysTo }}'`) or the date itself (`{{ value.date }}`);
+   any other sensor in one of those shapes works the same. A bin that sends its message the way the WCS sensors do by
+   default ("Bio in 6 days") is read, too.
 4. Choose what the hero leads with — weekday, days or date — and whether the timeline shows.
 
 ## Good to know

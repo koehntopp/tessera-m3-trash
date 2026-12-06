@@ -3,10 +3,11 @@
 # Every field is explained in docs/MANIFEST.md of the tessera-plugins repository.
 #
 # M3 Trash: the next bin collection and a timeline of the coming days, from the bin sensors a person chooses
-# (Waste Collection Schedule sensors, or any sensor whose state is the days to the collection or the date itself).
+# (Waste Collection Schedule sensors as they come, or any sensor whose state is the days to the collection, the date
+# itself, or the WCS message "Bio in 6 days").
 # The design and the name-to-colour rules follow the waste card of j0sp0r/m3-cards (MIT).
 id: m3_trash
-version: 0.1.0
+version: 0.1.1
 api: "0.15"
 icon: recycle
 maintainer: koehntopp

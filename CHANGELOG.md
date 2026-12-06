@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+- A bin sensor may now send the message Waste Collection Schedule's bin sensors use by default ("Bio in 6 days",
+  "Plastikmüll in 10 tagen"): the days after the last " in " are read, so such a bin works with no value template.
+
 ## 0.1.0
 - A bin whose sensor counts days now waits for the screen's clock like a dated one, instead of showing a weekday
   counted from 1970 while the clock is not set.

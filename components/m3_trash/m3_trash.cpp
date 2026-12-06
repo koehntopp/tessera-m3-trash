@@ -81,6 +81,22 @@ struct Bin {
   }
 };
 
+// The days a message state ("Bio in 6 days", "Plastikmüll in 10 tagen", the shape WCS's bin sensors use by
+// default) still says; -1 when there is no number after the last " in ".
+static int message_days(const char *state) {
+  // The lead space lets "in 6 days" be read too, as if a type name stood in front of it.
+  std::string low = " ";
+  low += state;
+  std::transform(low.begin(), low.end(), low.begin(), [](unsigned char c) { return std::tolower(c); });
+  const char *in = nullptr;
+  for (const char *p = low.c_str(); (p = strstr(p, " in ")) != nullptr; p += 1) in = p;
+  if (!in) return -1;
+  char *end = nullptr;
+  const long n = strtol(in + 4, &end, 10);
+  if (n < 0 || n > 3660 || end == in + 4) return -1;   // no days past ten years
+  return (*end == 0 || std::isspace(static_cast<unsigned char>(*end))) ? static_cast<int>(n) : -1;
+}
+
 // The collection's day, days since 1970, INT32_MIN for none.
 static int32_t bin_day(const Bin &b, int32_t now) {
   const int32_t days = b.days_from(now);
@@ -121,9 +137,10 @@ struct Model {
       if (!b.chosen) continue;
       JsonObjectConst e = entities[KEY[i]];
       if (e.isNull()) continue;
-      // The state is the days to the collection ("6"), the date itself ("2026-12-16", with or without a time), or
-      // "unavailable" and "unknown" while the sensor has no value. A date is read first, since parsing it as a
-      // number would take the year for a day count.
+      // The state is the days to the collection ("6"), the date itself ("2026-12-16", with or without a time), or the
+      // message WCS's bin sensors send by default ("Bio in 6 days", "Plastikmüll in 10 tagen"), or "unavailable"
+      // and "unknown" while the sensor has no value. A date is read first, since parsing it as a number would take
+      // the year for a day count.
       const char *state = e["state"] | "";
       int y = 0, m = 0, d = 0;
       if (sscanf(state, "%4d-%2d-%2d", &y, &m, &d) == 3 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
@@ -133,9 +150,14 @@ struct Model {
       } else {
         char *end = nullptr;
         const long n = strtol(state, &end, 10);
+        int msg = -1;
         if (end != state && *end == 0 && n >= 0) {
           b.dated = false;
           b.count = static_cast<int>(n);
+          b.valid = true;
+        } else if ((msg = message_days(state)) >= 0) {
+          b.dated = false;
+          b.count = msg;
           b.valid = true;
         }
       }
