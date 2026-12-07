@@ -312,24 +312,16 @@ class CollectionTile : public tessera::Tile {
   }
 
  private:
-  // Where the parts stand: the hero, and the timeline under it or beside it when it fits.
+  // Where the parts stand: the hero, and the timeline under it when there is room for it.
   void lay_out() {
     const int gap = ui::px(8);
     const int tl_h = dot_size_ + ui::px(6) + lh(Font::BODY);
-    // Split: a tile lying down, the hero at the left and the timeline at the right.
-    const bool split = show_timeline_ && width_ >= ui::px(300) && width_ >= 2 * height_ + ui::px(40);
-    const int hw = split ? width_ * 42 / 100 : width_;
     // First with room left for the timeline, then, when it does not fit, with the whole height.
-    size_hero(hw, show_timeline_ && !split ? height_ - gap - tl_h : height_);
-    const bool stack = !split && show_timeline_ && hero_h_ + gap + tl_h <= height_;
-    tl_shown_ = split || stack;
-    if (!tl_shown_) size_hero(hw, height_);   // no timeline: the hero may take its room back
+    size_hero(width_, show_timeline_ ? height_ - gap - tl_h : height_);
+    const bool stack = show_timeline_ && hero_h_ + gap + tl_h <= height_;
+    tl_shown_ = stack;
+    if (!tl_shown_) size_hero(width_, height_);   // no timeline: the hero may take its room back
 
-    if (split) {
-      place_hero(0, std::max(0, (height_ - hero_h_) / 2), hw);
-      place_timeline(hw + gap, 0, width_ - hw - gap, height_);
-      return;
-    }
     if (stack) {
       place_hero(0, 0, width_);
       place_timeline(0, hero_h_ + gap, width_, height_ - hero_h_ - gap);

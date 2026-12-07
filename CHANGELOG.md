@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+- The timeline sits under the hero on every tile, not beside it on wide ones: icons left, the words above, the
+  track below.
+
 ## 0.1.2
 - The colour of a bin reads the German "grün" now, too: a bin called "Grüne Tonne" was muted grey, not green.
 
