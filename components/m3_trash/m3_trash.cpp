@@ -31,7 +31,7 @@ static theme::Role colour_of(const char *what) {
     return false;
   };
   if (has({"papier", "paper", "karton", "carton", "cardboard"})) return theme::MARK_BLUE;
-  if (has({"bio", "organi", "gruen", "gruengut", "compost", "gft", "tuinafval", "garden", "food"}))
+  if (has({"bio", "organi", "gruen", "grün", "gruengut", "compost", "gft", "tuinafval", "garden", "food"}))
     return theme::MARK_GREEN;
   if (has({"wertstoff", "gelb", "plastik", "plastic", "verpackung", "packag", "recycl", "lvp", "pmc", "pmd"}))
     return theme::MARK_AMBER;
