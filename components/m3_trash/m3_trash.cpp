@@ -211,17 +211,7 @@ static std::string short_date(const tessera::Plugin *plugin, int32_t day) {
   return tessera::fill(tessera::fill(plugin->text("date_format"), "d", num).c_str(), "m", plugin->text(key.c_str()));
 }
 
-// The words under the main line: the bins of the day, then the other way of saying when.
-static std::string sub_text(const tessera::Plugin *plugin, const Model &model, int32_t now, int32_t days, int primary) {
-  std::string names;
-  for (int i = 0; i < BINS; ++i)
-    if (bin_day(model.bin[i], now) == now + days) {
-      if (!names.empty()) names += ", ";
-      names += model.bin[i].name;
-    }
-  const std::string other = primary == 0 ? rel_text(plugin, days, now + days) : weekday_text(plugin, now + days);
-  return names.empty() ? other : names + " \u00B7 " + other;
-}
+
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Drawing helpers
@@ -345,7 +335,8 @@ class CollectionTile : public tessera::Tile {
     const int min_disc = li + ui::px(8);
     const int least[4] = {0, ui::px(44), ui::px(64), ui::px(90)};   // the text's least room beside the wells, a row
     const int wg = ui::px(4);   // the gap between two wells
-    for (int rows = 3; rows >= 1; --rows) {
+    const int base_rows = title_[0] ? 3 : 2;   // the bins and when they come, the label when there is one
+    for (int rows = base_rows; rows >= 1; --rows) {
       const int th = rows == 3 ? lb + lt + lb : rows == 2 ? lb + lt : lt;
       for (int d = disc_size_; d >= min_disc; d -= ui::px(6)) {
         if (w - max_wells_ * d - (max_wells_ - 1) * wg - ui::px(6) >= least[rows] && std::max(d, th) <= h) {
@@ -394,13 +385,14 @@ class CollectionTile : public tessera::Tile {
       ty = disc_used_ ? y + disc_used_ + ui::px(6) : y;
     }
     hero_x_ = tx, hero_w_ = tw;
-    show(title_l_, rows_ >= 2);
+    const int tl = rows_ >= 3 ? lb : 0;   // the label's line, when the tile has one
+    show(title_l_, rows_ >= 3);
     lv_obj_set_pos(title_l_, tx, ty);
     lv_obj_set_size(title_l_, tw, lb);
-    lv_obj_set_pos(main_l_, tx, ty + (rows_ >= 2 ? lb : 0));
+    lv_obj_set_pos(main_l_, tx, ty + tl);
     lv_obj_set_size(main_l_, tw, lt);
-    show(sub_l_, rows_ >= 3);
-    lv_obj_set_pos(sub_l_, tx, ty + lb + lt);
+    show(sub_l_, rows_ >= 2);
+    lv_obj_set_pos(sub_l_, tx, ty + tl + lt);
     lv_obj_set_size(sub_l_, tw, lb);
   }
 
@@ -470,24 +462,29 @@ class CollectionTile : public tessera::Tile {
       return;
     }
 
-    // The words: the label, the bins of the day and the other way of saying when, and the main line.
-    ui::set_text(title_l_, title_[0] ? std::string(title_) : std::string(plugin_->text("next")));
+    // The words: the bins of the day lead, and the second line says when, as the tile's option says.
+    std::string names;
+    for (int i = 0; i < BINS; ++i)
+      if (bin_day(model_.bin[i], now) == now + days) {
+        if (!names.empty()) names += ", ";
+        names += model_.bin[i].name;
+      }
+    std::string when;
+    if (primary() == 2) when = short_date(plugin_, now + days);
+    else if (primary() == 1 || days <= 1) when = rel_text(plugin_, days, now + days);
+    else when = weekday_text(plugin_, now + days);
+    ui::set_text(title_l_, title_);
     ui::set_color(title_l_, theme::MUTED);
-    ui::set_text(sub_l_, sub_text(plugin_, model_, now, days, primary()));
+    ui::set_text(sub_l_, when);
     ui::set_color(sub_l_, theme::MUTED);
-    std::string main;
-    if (primary() == 1 || (days <= 1 && primary() == 0)) main = rel_text(plugin_, days, now + days);
-    else if (primary() == 2) main = short_date(plugin_, now + days);
-    else main = weekday_text(plugin_, now + days);
-    if (!main.empty()) main[0] = static_cast<char>(toupper(static_cast<unsigned char>(main[0])));
     Font face = Font::TITLE;
     for (Font f : {Font::VALUE, Font::HEADLINE, Font::TITLE})
-      if (ui::text_width(main, f) <= hero_w_ && lh(f) <= lh(Font::TITLE)) {
+      if (ui::text_width(names, f) <= hero_w_ && lh(f) <= lh(Font::TITLE)) {
         face = f;
         break;
       }
     ui::set_font(main_l_, face);
-    ui::set_text(main_l_, main);
+    ui::set_text(main_l_, names);
     ui::set_color(main_l_, theme::INK);
 
     // The timeline: a dot per bin that comes within the span, the bins of a day stacked.

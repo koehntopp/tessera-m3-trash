@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.1.5
+- Die Kachel führt mit den Tonnen: ihre Namen in der ersten Zeile, wann sie kommen in der zweiten („In 6 Tagen", der
+  Wochentag oder das Datum, wie die Option **Zweite Zeile** sagt). „Nächste Abholung" ist weg; eine eigene
+  Beschriftung steht darüber, wenn du eine setzt, und die Option wählt jetzt die zweite Zeile.
+
 ## 0.1.4
 - Eine Kachel, die je Abholung eine Tonne zeigt, lässt die zweite Tonne und ihr Icon nicht mehr auf die Wörter
   fallen: die Tonnen stehen nebeneinander und der Text beginnt hinter ihnen, oder unter ihnen, wenn der Platz für

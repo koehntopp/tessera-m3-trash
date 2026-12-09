@@ -3,10 +3,10 @@
 The next bin collection and a timeline of the coming days, on a Tessera screen, in the Material 3 look of
 [j0sp0r/m3-cards](https://github.com/j0sp0r/m3-cards): a slim take on its waste card, with the hero and the timeline.
 
-- **Hero**: the next pickup's weekday (or the days, or the date), with the bins and how far off it is on the line
-  above ("Next collection: Bio · in 6 days"). Today and tomorrow are words. Several bins on the same day are named
-  together. The icon is a bin in the colour of the next pickup; the option **Bins on a shared day** shows one per
-  bin that day, side by side.
+- **Hero**: the bins of the next pickup on the first line, and when they come on the second — the days ("in 6 days",
+  and today and tomorrow are words), the weekday or the date, as the **Second line** option says. Several bins on the
+  same day are named together. The icon is a bin in the colour of the next pickup; the option **Bins on a shared day**
+  shows one per bin that day, side by side. A **Label** of your own sits above when you set one.
 - **Timeline**: the hero's bottom line, one marker per bin over the coming days (7–28), with today, the middle and
   the end marked below. Bins on the same day stack, and a group at the end stays inside the track. Collections
   beyond the span are left out instead of piling up at the end. A tile without room for it shows the hero alone.

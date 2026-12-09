@@ -4,10 +4,11 @@ Die nächste Tonnen-Abholung und eine Zeitleiste der kommenden Tage auf einem Te
 [j0sp0r/m3-cards](https://github.com/j0sp0r/m3-cards): eine schlanke Fassung seiner Abfall-Karte, mit Hero und
 Zeitleiste.
 
-- **Hero**: der Wochentag der nächsten Abholung (oder die Tage, oder das Datum), mit den Tonnen und dem Abstand auf
-  der Zeile darüber („Nächste Abholung: Bio · in 6 Tagen"). Heute und Morgen sind Wörter. Mehrere Tonnen am selben
-  Tag werden zusammen genannt. Das Icon ist eine Tonne in der Farbe der nächsten Abholung; die Option **Tonnen an
-  einem Tag** zeigt eine Tonne je Abholung an dem Tag, nebeneinander.
+- **Hero**: die Tonnen der nächsten Abholung in der ersten Zeile und wann sie kommen in der zweiten — die Tage
+  („in 6 Tagen"; heute und morgen sind Wörter), der Wochentag oder das Datum, wie die Option **Zweite Zeile** sagt.
+  Mehrere Tonnen am selben Tag werden zusammen genannt. Das Icon ist eine Tonne in der Farbe der nächsten Abholung;
+  die Option **Tonnen an einem Tag** zeigt eine Tonne je Abholung an dem Tag, nebeneinander. Eine eigene
+  **Beschriftung** steht darüber, wenn du eine setzt.
 - **Zeitleiste**: die unterste Zeile des Hero, ein Punkt je Tonne über die kommenden Tage (7–28), mit heute, der
   Mitte und dem Ende darunter markiert. Tonnen am selben Tag stapeln sich, und eine Gruppe am Ende bleibt auf der
   Spur. Abholungen jenseits der Spanne werden weggelassen statt am Ende zu haufen. Ein Platz ohne Raum dafür zeigt

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5
+- The tile leads with the bins: their names on the first line, when they come on the second ("In 6 days", the weekday
+  or the date, as the **Second line** option says). "Next collection" is gone; a label of your own sits above when you
+  set one, and the option now picks the second line.
+
 ## 0.1.4
 - A tile that shows one well per bin no longer lets the second well and its icon stand on the words: the wells sit
   side by side and the text starts behind them, or under them when the tile is too small for both.
