@@ -35,6 +35,8 @@ Zeitleiste.
 
 - Ein Sensor, der nicht verfügbar ist, fällt aus, bis er wieder einen Wert hat; ohne Tonne zum Zeigen sagt die Kachel
   das.
+- Der Name einer Waste-Collection-Schedule-Tonne erscheint ohne den Namen ihres Geräts:
+  „Waste Collection Schedule Altpapier" wird als „Altpapier" gezeigt.
 - Die Kachel rechnet mit der eigenen Uhr des Bildschirms und wechselt um Mitternacht.
 - Die Spanne der Zeitleiste ist die **Zeitleiste in Tagen** der Kachel, 7 bis 28.
 - Eine Karte zeigt die Tonnen der angetippten Kachel, in der Reihenfolge, in der sie kommen.

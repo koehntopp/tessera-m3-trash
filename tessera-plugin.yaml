@@ -7,7 +7,7 @@
 # itself, or the WCS message "Bio in 6 days").
 # The design and the name-to-colour rules follow the waste card of j0sp0r/m3-cards (MIT).
 id: m3_trash
-version: 0.1.5
+version: 0.1.6
 api: "0.15"
 icon: recycle
 maintainer: koehntopp

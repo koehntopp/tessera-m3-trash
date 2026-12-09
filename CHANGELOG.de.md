@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.1.6
+- Der Name einer Waste-Collection-Schedule-Tonne erscheint auf Kachel und Karte ohne den Präfix des Geräts:
+  „Waste Collection Schedule Altpapier" wird als „Altpapier" gezeigt, kurz genug für die kleinste Kachel.
+
 ## 0.1.5
 - Die Kachel führt mit den Tonnen: ihre Namen in der ersten Zeile, wann sie kommen in der zweiten („In 6 Tagen", der
   Wochentag oder das Datum, wie die Option **Zweite Zeile** sagt). „Nächste Abholung" ist weg; eine eigene

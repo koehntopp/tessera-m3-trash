@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6
+- A Waste Collection Schedule sensor's name reads on the tile and the card without the device's prefix:
+  "Waste Collection Schedule Altpapier" shows as "Altpapier", short enough for the smallest tile.
+
 ## 0.1.5
 - The tile leads with the bins: their names on the first line, when they come on the second ("In 6 days", the weekday
   or the date, as the **Second line** option says). "Next collection" is gone; a label of your own sits above when you

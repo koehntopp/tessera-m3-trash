@@ -40,6 +40,16 @@ static theme::Role colour_of(const char *what) {
   return theme::MUTED;
 }
 
+// The name the tile says: Home Assistant builds a sensor's friendly_name from the device's name and its own, and the
+// device Waste Collection Schedule makes is named after the integration, so its sensors would read
+// "Waste Collection Schedule Altpapier" on the tile; the tile shows the sensor's own part instead. A device renamed
+// to anything else keeps its name as it is.
+static std::string bin_name(const char *what) {
+  static const char *prefix = "Waste Collection Schedule ";
+  const size_t n = strlen(prefix);
+  return strncmp(what, prefix, n) == 0 ? what + n : what;
+}
+
 // Days since 1970 of a civil date, so two dates subtract to whole days (Howard Hinnant's days_from_civil).
 static int32_t civil_days(int year, unsigned month, unsigned day) {
   year -= month <= 2;
@@ -161,7 +171,8 @@ struct Model {
           b.valid = true;
         }
       }
-      snprintf(b.name, sizeof(b.name), "%s", e["name"] | "");
+      const std::string name = bin_name(e["name"] | "");
+      snprintf(b.name, sizeof(b.name), "%s", name.c_str());
       b.role = colour_of(b.name);
       any = any || b.valid;
     }

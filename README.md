@@ -30,6 +30,8 @@ The next bin collection and a timeline of the coming days, on a Tessera screen, 
 ## Good to know
 
 - A sensor that is unavailable drops out until it has a value again; with no bin to show, the tile says so.
+- A Waste Collection Schedule sensor's name reads without its device's: "Waste Collection Schedule Altpapier" shows
+  as "Altpapier".
 - The tile counts on the screen's own clock and changes at midnight.
 - The timeline's span is the tile's **Timeline days**, 7 to 28.
 - A card shows the bins of the tile you tapped, in the order they come.

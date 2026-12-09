@@ -37,7 +37,7 @@ tiles:
 states:
   sensor.bioabfall: { state: "6", attributes: { friendly_name: Bioabfall } }
   sensor.restmuell: { state: "{now+9d}", attributes: { friendly_name: Restmüll } }
-  sensor.gelber_sack: { state: "{now+9d}", attributes: { friendly_name: Gelber Sack } }
+  sensor.gelber_sack: { state: "{now+9d}", attributes: { friendly_name: "Waste Collection Schedule Gelber Sack" } }
   sensor.papier: { state: "13", attributes: { friendly_name: Papier } }
   sensor.glas: { state: unavailable, attributes: { friendly_name: Glas } }
   sensor.sperrmuell: { state: "{now+34d}", attributes: { friendly_name: Sperrmüll } }
