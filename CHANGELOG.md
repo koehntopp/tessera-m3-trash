@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4
+- A tile that shows one well per bin no longer lets the second well and its icon stand on the words: the wells sit
+  side by side and the text starts behind them, or under them when the tile is too small for both.
+- The bin's icon reads on its well in the light look too: its ink is deepened there, as on the dark look it already was.
+
 ## 0.1.3
 - The timeline sits under the hero on every tile, not beside it on wide ones: icons left, the words above, the
   track below.

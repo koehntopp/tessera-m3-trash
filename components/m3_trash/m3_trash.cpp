@@ -246,7 +246,9 @@ static void ink(lv_obj_t *l, lv_color_t c) {
 // icon in that colour deepened with the look's ink, so light and dark both read.
 static void well(lv_obj_t *disc, lv_obj_t *glyph, theme::Role role) {
   fill_color(disc, lv_color_mix(ui::color(role), ui::color(theme::CARD), 56));
-  ink(glyph, lv_color_mix(ui::color(role), ui::color(theme::INK), 192));
+  // On the light glass the well is pale, so the icon takes deep ink and reads on it; on the dark glass the well is
+  // dark and the role's own colour reads on it.
+  ink(glyph, lv_color_mix(ui::color(role), ui::color(theme::INK), theme::dark ? 192 : 128));
 }
 
 static void show(lv_obj_t *o, bool on) {
@@ -274,6 +276,9 @@ class CollectionTile : public tessera::Tile {
     snprintf(title_, sizeof(title_), "%s", c.options["title"] | "");
     show_timeline_ = c.options["show_timeline"] | true;
     span_ = std::clamp(static_cast<int>(c.options["timeline_days"] | 14), 7, 28);
+    // The wells of a day stand side by side, three of them at the most when the tile shows one per bin; the room
+    // the row of them reaches is kept in the size of the hero.
+    max_wells_ = strcmp(icons_, "multi") == 0 ? 3 : 1;
 
     // The parts, made once: on_state and on_tick only paint.
     const bool large = ui::large();
@@ -323,11 +328,13 @@ class CollectionTile : public tessera::Tile {
     if (!tl_shown_) size_hero(width_, height_);   // no timeline: the hero may take its room back
 
     if (stack) {
-      place_hero(0, 0, width_);
+      hero_y0_ = 0;
+      place_hero(0, hero_y0_, width_);
       place_timeline(0, hero_h_ + gap, width_, height_ - hero_h_ - gap);
       return;
     }
-    place_hero(0, std::max(0, (height_ - hero_h_) / 2), width_);
+    hero_y0_ = std::max(0, (height_ - hero_h_) / 2);
+    place_hero(0, hero_y0_, width_);
     place_timeline(0, 0, 0, 0);   // no room: the parts of the timeline leave the glass
   }
 
@@ -337,10 +344,11 @@ class CollectionTile : public tessera::Tile {
     const int lb = lh(Font::BODY), lt = lh(Font::TITLE), li = lh(Font::ICON_SMALL);
     const int min_disc = li + ui::px(8);
     const int least[4] = {0, ui::px(44), ui::px(64), ui::px(90)};   // the text's least room beside the wells, a row
+    const int wg = ui::px(4);   // the gap between two wells
     for (int rows = 3; rows >= 1; --rows) {
       const int th = rows == 3 ? lb + lt + lb : rows == 2 ? lb + lt : lt;
       for (int d = disc_size_; d >= min_disc; d -= ui::px(6)) {
-        if (w - d - ui::px(10) >= least[rows] && std::max(d, th) <= h) {
+        if (w - max_wells_ * d - (max_wells_ - 1) * wg - ui::px(6) >= least[rows] && std::max(d, th) <= h) {
           beside_ = true, rows_ = rows, disc_used_ = d, hero_h_ = std::max(d, th);
           return;
         }
@@ -350,7 +358,7 @@ class CollectionTile : public tessera::Tile {
     for (int rows = 3; rows >= 1; --rows) {
       const int th = rows == 3 ? lb + lt + lb : rows == 2 ? lb + lt : lt;
       for (int d = disc_size_; d >= min_disc; d -= ui::px(6)) {
-        if (d + ui::px(6) + th <= h) {
+        if (max_wells_ * d + (max_wells_ - 1) * wg <= w && d + ui::px(6) + th <= h) {
           rows_ = rows, disc_used_ = d, hero_h_ = d + ui::px(6) + th;
           return;
         }
@@ -364,19 +372,21 @@ class CollectionTile : public tessera::Tile {
     const int lb = lh(Font::BODY), lt = lh(Font::TITLE), li = lh(Font::ICON_SMALL);
     const int th = rows_ == 3 ? lb + lt + lb : rows_ == 2 ? lb + lt : lt;
     int tx = x, tw = w, ty = y;
+    const int step = disc_used_ + ui::px(4);   // a well beside the next one, a gap between
+    const int over = wells_ > 1 ? (wells_ - 1) * step : 0;   // the row of wells past its first
     if (beside_) {
       for (int i = 0; i < 3; ++i) {
-        lv_obj_set_pos(disc_[i], x + i * ui::px(10), y + std::max(0, (hero_h_ - disc_used_) / 2));
+        lv_obj_set_pos(disc_[i], x + i * step, y + std::max(0, (hero_h_ - disc_used_) / 2));
         lv_obj_set_size(disc_[i], disc_used_, disc_used_);
         lv_obj_set_size(glyph_[i], disc_used_, li);
         lv_obj_set_y(glyph_[i], (disc_used_ - li) / 2);
       }
-      tx = x + disc_used_ + ui::px(6);
+      tx = x + over + disc_used_ + ui::px(6);
       tw = w - (tx - x);
       ty = y + std::max(0, (hero_h_ - th) / 2);
     } else {
       for (int i = 0; i < 3; ++i) {
-        lv_obj_set_pos(disc_[i], x + i * ui::px(10), y);
+        lv_obj_set_pos(disc_[i], x + i * step, y);
         lv_obj_set_size(disc_[i], disc_used_, disc_used_);
         lv_obj_set_size(glyph_[i], disc_used_, li);
         lv_obj_set_y(glyph_[i], (disc_used_ - li) / 2);
@@ -435,6 +445,11 @@ class CollectionTile : public tessera::Tile {
       for (int i = 0; i < BINS; ++i)
         if (bin_day(model_.bin[i], now) == bin_day(model_.bin[best], now)) ++count;
       wells = strcmp(icons_, "multi") == 0 ? std::min(3, count) : 1;
+    }
+    if (wells != wells_) {
+      // The words stand beside the wells, so where they stand depends on how many wells there are.
+      wells_ = wells;
+      place_hero(0, hero_y0_, width_);
     }
     for (int i = 0; i < 3; ++i) {
       show(disc_[i], i < wells && disc_used_ > 0);
@@ -518,6 +533,7 @@ class CollectionTile : public tessera::Tile {
   int width_ = 0, height_ = 0, tile_ = -1;
   int span_ = 14, disc_size_ = 0, dot_size_ = 0;
   int hero_h_ = 0, hero_x_ = 0, hero_w_ = 0, rows_ = 3, disc_used_ = 0;
+  int wells_ = 1, max_wells_ = 1, hero_y0_ = 0;
   int tl_x_ = 0, tl_w_ = 0, dot_y_ = 0;
   bool show_timeline_ = true, tl_shown_ = false, beside_ = false;
   lv_obj_t *title_l_{}, *main_l_{}, *sub_l_{}, *track_{};
