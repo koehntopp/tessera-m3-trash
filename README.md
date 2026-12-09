@@ -6,7 +6,7 @@ The next bin collection and a timeline of the coming days, on a Tessera screen, 
 - **Hero**: the next pickup's weekday (or the days, or the date), with the bins and how far off it is on the line
   above ("Next collection: Bio · in 6 days"). Today and tomorrow are words. Several bins on the same day are named
   together. The icon is a bin in the colour of the next pickup; the option **Bins on a shared day** shows one per
-  bin that day, overlapping.
+  bin that day, side by side.
 - **Timeline**: the hero's bottom line, one marker per bin over the coming days (7–28), with today, the middle and
   the end marked below. Bins on the same day stack, and a group at the end stays inside the track. Collections
   beyond the span are left out instead of piling up at the end. A tile without room for it shows the hero alone.
